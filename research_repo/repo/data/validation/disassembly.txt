@@ -1,0 +1,115 @@
+== sum_branchy ==
+00000000000000a7 <sum_branchy>:
+  a7:	endbr64
+  ab:	test   rsi,rsi
+  ae:	je     d5 <sum_branchy+0x2e>
+  b0:	mov    rax,rdi
+  b3:	lea    rdi,[rdi+rsi*4]
+  b7:	mov    esi,0x0
+  bc:	jmp    c7 <sum_branchy+0x20>
+  be:	add    rax,0x4
+  c2:	cmp    rax,rdi
+  c5:	je     da <sum_branchy+0x33>
+  c7:	mov    ecx,DWORD PTR [rax]
+  c9:	cmp    ecx,edx
+  cb:	jl     be <sum_branchy+0x17>
+  cd:	movsxd rcx,ecx
+  d0:	add    rsi,rcx
+  d3:	jmp    be <sum_branchy+0x17>
+  d5:	mov    esi,0x0
+  da:	mov    rax,rsi
+  dd:	ret
+== sum_branchless ==
+00000000000000de <sum_branchless>:
+  de:	endbr64
+  e2:	test   rsi,rsi
+  e5:	je     111 <sum_branchless+0x33>
+  e7:	mov    rcx,rdi
+  ea:	lea    r8,[rdi+rsi*4]
+  ee:	mov    esi,0x0
+  f3:	mov    edi,0x0
+  f8:	mov    eax,DWORD PTR [rcx]
+  fa:	cmp    eax,edx
+  fc:	cmovl  eax,edi
+  ff:	cdqe
+ 101:	add    rsi,rax
+ 104:	add    rcx,0x4
+ 108:	cmp    rcx,r8
+ 10b:	jne    f8 <sum_branchless+0x1a>
+ 10d:	mov    rax,rsi
+ 110:	ret
+== sum_row_vec ==
+0000000000000000 <sum_row_vec>:
+   0:	endbr64
+   4:	imul   rsi,rsi
+   8:	mov    rcx,rdi
+   b:	test   rsi,rsi
+   e:	je     c0 <sum_row_vec+0xc0>
+  14:	lea    rax,[rsi-0x1]
+  18:	cmp    rax,0x2
+  1c:	jbe    c3 <sum_row_vec+0xc3>
+  22:	mov    rdx,rsi
+  25:	pxor   xmm1,xmm1
+  29:	pxor   xmm4,xmm4
+  2d:	mov    rax,rdi
+  30:	shr    rdx,0x2
+  34:	shl    rdx,0x4
+  38:	add    rdx,rdi
+  3b:	nop    DWORD PTR [rax+rax*1+0x0]
+  40:	movdqu xmm0,XMMWORD PTR [rax]
+  44:	movdqa xmm2,xmm4
+  48:	add    rax,0x10
+  4c:	pcmpgtd xmm2,xmm0
+  50:	movdqa xmm3,xmm0
+  54:	punpckldq xmm3,xmm2
+  58:	punpckhdq xmm0,xmm2
+  5c:	paddq  xmm1,xmm3
+  60:	paddq  xmm1,xmm0
+  64:	cmp    rax,rdx
+  67:	jne    40 <sum_row_vec+0x40>
+  69:	movdqa xmm0,xmm1
+  6d:	psrldq xmm0,0x8
+  72:	paddq  xmm1,xmm0
+  76:	movq   rax,xmm1
+  7b:	test   sil,0x3
+  7f:	je     c2 <sum_row_vec+0xc2>
+  81:	mov    rdx,rsi
+  84:	and    rdx,0xfffffffffffffffc
+  88:	movsxd r8,DWORD PTR [rcx+rdx*4]
+  8c:	lea    rdi,[rdx*4+0x0]
+  94:	add    rax,r8
+  97:	lea    r8,[rdx+0x1]
+  9b:	cmp    r8,rsi
+  9e:	jae    c2 <sum_row_vec+0xc2>
+  a0:	movsxd r8,DWORD PTR [rcx+rdi*1+0x4]
+  a5:	add    rdx,0x2
+  a9:	add    rax,r8
+  ac:	cmp    rdx,rsi
+  af:	jae    c2 <sum_row_vec+0xc2>
+  b1:	movsxd rdx,DWORD PTR [rcx+rdi*1+0x8]
+  b6:	add    rax,rdx
+  b9:	ret
+== sum_row_scalar ==
+0000000000000000 <sum_row_scalar>:
+   0:	endbr64
+   4:	test   rsi,rsi
+   7:	je     4c <sum_row_scalar+0x4c>
+   9:	lea    r10,[rsi*4+0x0]
+  11:	add    rdi,r10
+  14:	mov    r9,rsi
+  17:	neg    r9
+  1a:	shl    r9,0x2
+  1e:	mov    r8d,0x0
+  24:	mov    edx,0x0
+  29:	lea    rax,[rdi+r9*1]
+  2d:	movsxd rcx,DWORD PTR [rax]
+  30:	add    rdx,rcx
+  33:	add    rax,0x4
+  37:	cmp    rax,rdi
+  3a:	jne    2d <sum_row_scalar+0x2d>
+  3c:	add    r8,0x1
+  40:	add    rdi,r10
+  43:	cmp    rsi,r8
+  46:	jne    29 <sum_row_scalar+0x29>
+  48:	mov    rax,rdx
+  4b:	ret
